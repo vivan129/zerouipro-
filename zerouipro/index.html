@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZeroUI Pro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: transparent;
+    font-family: 'DM Sans', sans-serif;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    min-height: 100vh;
+    padding-bottom: 48px;
+    -webkit-app-region: no-drag;
+  }
+
+  .hud {
+    width: 520px;
+    background: rgba(255, 255, 255, 0.82);
+    backdrop-filter: blur(40px) saturate(180%);
+    -webkit-backdrop-filter: blur(40px) saturate(180%);
+    border: 0.5px solid rgba(0, 0, 0, 0.08);
+    border-radius: 20px;
+    padding: 16px 20px;
+    box-shadow:
+      0 0 0 0.5px rgba(255,255,255,0.9) inset,
+      0 8px 32px rgba(0,0,0,0.08),
+      0 2px 8px rgba(0,0,0,0.04);
+    transform: translateY(20px);
+    opacity: 0;
+    animation: slideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  @keyframes slideUp {
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  .hud-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .mic-ring {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    position: relative;
+  }
+
+  .mic-ring::after {
+    content: '';
+    position: absolute;
+    inset: -3px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(0,0,0,0.12);
+    animation: pulse-ring 1.5s ease-out infinite;
+  }
+
+  @keyframes pulse-ring {
+    0% { transform: scale(1); opacity: 1; }
+    100% { transform: scale(1.5); opacity: 0; }
+  }
+
+  .mic-ring.idle::after { animation: none; border-color: transparent; }
+  .mic-ring.confirming { background: #FF9500; }
+  .mic-ring.confirming::after { border-color: rgba(255,149,0,0.3); }
+  .mic-ring.success { background: #34C759; }
+  .mic-ring.success::after { animation: none; border-color: transparent; }
+  .mic-ring.error { background: #FF3B30; }
+  .mic-ring.error::after { animation: none; }
+
+  .mic-icon {
+    width: 14px;
+    height: 14px;
+    fill: white;
+  }
+
+  .hud-text { flex: 1; min-width: 0; }
+
+  .transcript {
+    font-size: 15px;
+    font-weight: 400;
+    color: #000;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.3;
+  }
+
+  .transcript.placeholder { color: rgba(0,0,0,0.28); }
+
+  .status-line {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: rgba(0,0,0,0.35);
+    margin-top: 2px;
+    letter-spacing: 0.02em;
+  }
+
+  .waveform {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    height: 20px;
+  }
+
+  .bar {
+    width: 3px;
+    border-radius: 2px;
+    background: #000;
+    animation: wave 0.8s ease-in-out infinite;
+    transform-origin: bottom;
+  }
+
+  .bar:nth-child(1) { height: 6px; animation-delay: 0s; }
+  .bar:nth-child(2) { height: 14px; animation-delay: 0.1s; }
+  .bar:nth-child(3) { height: 10px; animation-delay: 0.2s; }
+  .bar:nth-child(4) { height: 18px; animation-delay: 0.15s; }
+  .bar:nth-child(5) { height: 8px; animation-delay: 0.05s; }
+  .bar:nth-child(6) { height: 12px; animation-delay: 0.25s; }
+
+  @keyframes wave {
+    0%, 100% { transform: scaleY(0.4); opacity: 0.4; }
+    50% { transform: scaleY(1); opacity: 1; }
+  }
+
+  .waveform.idle .bar {
+    animation: none;
+    transform: scaleY(0.3);
+    opacity: 0.15;
+  }
+
+  .divider {
+    height: 0.5px;
+    background: rgba(0,0,0,0.06);
+    margin: 12px 0;
+  }
+
+  .command-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .command-label {
+    font-size: 12px;
+    color: rgba(0,0,0,0.4);
+    font-weight: 400;
+  }
+
+  .command-value {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: #000;
+    background: rgba(0,0,0,0.05);
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-weight: 500;
+  }
+
+  .confirm-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .btn {
+    flex: 1;
+    padding: 8px;
+    border-radius: 10px;
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .btn-confirm {
+    background: #000;
+    color: #fff;
+  }
+
+  .btn-confirm:hover { background: #222; }
+
+  .btn-cancel {
+    background: rgba(0,0,0,0.06);
+    color: rgba(0,0,0,0.6);
+  }
+
+  .btn-cancel:hover { background: rgba(0,0,0,0.1); }
+
+  .confirm-row { display: none; }
+  .confirm-row.visible { display: flex; }
+
+  .risk-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 20px;
+  }
+
+  .risk-low { background: rgba(52,199,89,0.12); color: #1a7a38; }
+  .risk-medium { background: rgba(255,149,0,0.12); color: #b36200; }
+  .risk-high { background: rgba(255,59,48,0.12); color: #c0281e; }
+</style>
+</head>
+<body>
+
+<div class="hud" id="hud">
+  <div class="hud-top">
+    <div class="mic-ring idle" id="micRing">
+      <svg class="mic-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 1a4 4 0 0 1 4 4v6a4 4 0 0 1-8 0V5a4 4 0 0 1 4-4zm0 2a2 2 0 0 0-2 2v6a2 2 0 1 0 4 0V5a2 2 0 0 0-2-2zm-7 8a1 1 0 0 1 1 1 6 6 0 0 0 12 0 1 1 0 1 1 2 0 8 8 0 0 1-7 7.93V21h2a1 1 0 1 1 0 2H9a1 1 0 1 1 0-2h2v-2.07A8 8 0 0 1 4 12a1 1 0 0 1 1-1z"/>
+      </svg>
+    </div>
+
+    <div class="hud-text">
+      <div class="transcript placeholder" id="transcript">Listening...</div>
+      <div class="status-line" id="statusLine">ready</div>
+    </div>
+
+    <div class="waveform idle" id="waveform">
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+    </div>
+  </div>
+
+  <div class="divider" id="divider" style="display:none"></div>
+
+  <div class="command-row" id="commandRow" style="display:none">
+    <span class="command-label">command</span>
+    <span class="command-value" id="commandValue">—</span>
+    <span class="risk-badge risk-low" id="riskBadge">low risk</span>
+  </div>
+
+  <div class="confirm-row" id="confirmRow">
+    <button class="btn btn-confirm" onclick="sendConfirm('confirm')">Confirm</button>
+    <button class="btn btn-cancel" onclick="sendConfirm('cancel')">Cancel</button>
+  </div>
+</div>
+
+<script>
+  const API = 'http://localhost:8000';
+  let lastStatus = '';
+
+  async function sendConfirm(response) {
+    await fetch(`${API}/confirm`, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({response})
+    });
+  }
+
+  async function poll() {
+    try {
+      const res = await fetch(`${API}/status`);
+      const data = await res.json();
+      updateHUD(data);
+    } catch(e) {}
+    setTimeout(poll, 800);
+  }
+
+  function updateHUD(data) {
+    const { status, transcript, command, pending } = data;
+    const micRing = document.getElementById('micRing');
+    const waveform = document.getElementById('waveform');
+    const transcriptEl = document.getElementById('transcript');
+    const statusLine = document.getElementById('statusLine');
+    const commandRow = document.getElementById('commandRow');
+    const commandValue = document.getElementById('commandValue');
+    const riskBadge = document.getElementById('riskBadge');
+    const confirmRow = document.getElementById('confirmRow');
+    const divider = document.getElementById('divider');
+
+    if (transcript) {
+      transcriptEl.textContent = transcript;
+      transcriptEl.classList.remove('placeholder');
+    } else {
+      transcriptEl.textContent = 'Listening...';
+      transcriptEl.classList.add('placeholder');
+    }
+
+    micRing.className = 'mic-ring';
+    waveform.className = 'waveform';
+
+    if (status === 'listening') {
+      waveform.className = 'waveform';
+      statusLine.textContent = 'processing...';
+    } else if (status === 'awaiting_confirmation') {
+      micRing.classList.add('confirming');
+      statusLine.textContent = 'say "confirm" or "cancel"';
+    } else if (status === 'confirmed') {
+      micRing.classList.add('success');
+      statusLine.textContent = 'done';
+      waveform.className = 'waveform idle';
+    } else if (status === 'no_match') {
+      waveform.className = 'waveform idle';
+      statusLine.textContent = 'not understood';
+    } else if (status === 'error') {
+      micRing.classList.add('error');
+      statusLine.textContent = 'error';
+    } else {
+      micRing.classList.add('idle');
+      waveform.className = 'waveform idle';
+      statusLine.textContent = 'ready';
+    }
+
+    if (command) {
+      divider.style.display = 'block';
+      commandRow.style.display = 'flex';
+      commandValue.textContent = command;
+    } else {
+      divider.style.display = 'none';
+      commandRow.style.display = 'none';
+    }
+
+    if (pending) {
+      confirmRow.classList.add('visible');
+    } else {
+      confirmRow.classList.remove('visible');
+    }
+  }
+
+  poll();
+</script>
+</body>
+</html>

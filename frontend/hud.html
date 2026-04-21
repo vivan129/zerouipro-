@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ZeroUI</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:transparent; width:200px; height:52px; display:flex; align-items:center; font-family:'DM Sans',sans-serif; overflow:hidden; }
+.pill { display:flex; align-items:center; gap:8px; background:#000; border-radius:26px; padding:0 14px; height:38px; width:185px; overflow:hidden; transition: width 0.5s cubic-bezier(0.32,0.72,0,1), height 0.5s cubic-bezier(0.32,0.72,0,1); cursor:pointer; }
+.pill.active { width:185px; height:48px; border-radius:22px; }
+.dot { width:8px; height:8px; border-radius:50%; background:#fff; flex-shrink:0; position:relative; transition:background .3s; }
+.dot.pulsing::after { content:''; position:absolute; inset:-4px; border-radius:50%; border:1.5px solid rgba(255,255,255,0.3); animation:rp 1.4s ease-out infinite; }
+@keyframes rp { 0%{transform:scale(1);opacity:1} 100%{transform:scale(2.4);opacity:0} }
+.dot.green { background:#34C759; }
+.dot.orange { background:#FF9500; }
+.dot.red { background:#FF3B30; }
+.logo { font-family:'DM Mono',monospace; font-size:10px; color:rgba(255,255,255,0.4); letter-spacing:.08em; transition:opacity .2s, max-width .3s; max-width:40px; white-space:nowrap; overflow:hidden; }
+.pill.active .logo { opacity:0; max-width:0; }
+.content { flex:1; min-width:0; opacity:0; transition:opacity .25s .15s; overflow:hidden; }
+.pill.active .content { opacity:1; }
+.label { font-size:12px; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.label.dim { color:rgba(255,255,255,0.4); }
+.sub { font-family:'DM Mono',monospace; font-size:9px; color:rgba(255,255,255,0.3); margin-top:2px; }
+.wave { display:flex; align-items:center; gap:2px; height:16px; flex-shrink:0; opacity:0; transition:opacity .25s .15s; }
+.pill.active .wave { opacity:1; }
+.bar { width:2px; border-radius:2px; background:#fff; animation:wv .7s ease-in-out infinite; }
+.bar:nth-child(1){height:3px;animation-delay:0s}
+.bar:nth-child(2){height:10px;animation-delay:.1s}
+.bar:nth-child(3){height:6px;animation-delay:.2s}
+.bar:nth-child(4){height:13px;animation-delay:.15s}
+.bar:nth-child(5){height:4px;animation-delay:.05s}
+@keyframes wv { 0%,100%{transform:scaleY(0.3);opacity:0.3} 50%{transform:scaleY(1);opacity:1} }
+.pill:not(.active) .bar { animation:none; transform:scaleY(0.3); opacity:0.15; }
+</style>
+</head>
+<body>
+<div class="pill" id="pill" ondblclick="openDashboard()">
+  <div class="dot" id="dot"></div>
+  <span class="logo">ZERO</span>
+  <div class="content">
+    <div class="label dim" id="label">Listening...</div>
+    <div class="sub" id="sub">ready</div>
+  </div>
+  <div class="wave" id="wave">
+    <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+    <div class="bar"></div><div class="bar"></div>
+  </div>
+</div>
+<script>
+const API = 'http://localhost:8000';
+let lastSig = '';
+let resetTimer = null;
+
+async function openDashboard() {
+  try {
+    await window.__TAURI__.core.invoke('go_to_dashboard');
+    setTimeout(() => { window.location.href = 'dashboard.html'; }, 200);
+  } catch(e) {}
+}
+
+function setState(pillCls, dotCls, labelTxt, dim, subTxt) {
+  document.getElementById('pill').className = 'pill ' + pillCls;
+  document.getElementById('dot').className = 'dot ' + dotCls;
+  const l = document.getElementById('label');
+  l.textContent = labelTxt;
+  l.className = 'label' + (dim ? ' dim' : '');
+  document.getElementById('sub').textContent = subTxt;
+}
+
+async function poll() {
+  try {
+    const data = await (await fetch(`${API}/status`)).json();
+    const { status, transcript, pending } = data;
+    const sig = status + '|' + (transcript||'') + '|' + pending;
+    if (sig === lastSig) { setTimeout(poll, 700); return; }
+    lastSig = sig;
+    clearTimeout(resetTimer);
+
+    if (pending || status === 'awaiting_confirmation') {
+      setState('active', 'orange', transcript || 'Awaiting...', false, 'confirm or cancel?');
+    } else if (status === 'listening') {
+      setState('active pulsing', 'pulsing', transcript || 'Listening...', false, 'processing...');
+    } else if (status === 'confirmed') {
+      setState('active', 'green', transcript || 'Done', false, 'done ✓');
+      resetTimer = setTimeout(() => setState('', '', 'Listening...', true, 'ready'), 2000);
+    } else if (status === 'no_match') {
+      setState('active', 'red', 'Not understood', false, 'try again');
+      resetTimer = setTimeout(() => setState('', '', 'Listening...', true, 'ready'), 1500);
+    } else {
+      setState('', '', 'Listening...', true, 'ready');
+    }
+  } catch(e) {}
+  setTimeout(poll, 700);
+}
+
+async function checkVisibility() {
+  try {
+    const data = await (await fetch(`${API}/hud_state`)).json();
+    if (data.visible) {
+      try { await window.__TAURI__.core.invoke('show_hud'); } catch(e) {}
+    } else {
+      try { await window.__TAURI__.core.invoke('hide_hud'); } catch(e) {}
+    }
+  } catch(e) {}
+  setTimeout(checkVisibility, 1000);
+}
+checkVisibility();
+poll();
+</script>
+</body>
+</html>

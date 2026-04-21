@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ZeroUI</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: transparent;
+  width: 200px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  font-family: 'DM Sans', sans-serif;
+  overflow: hidden;
+}
+
+.pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #000;
+  border-radius: 24px;
+  padding: 0 14px;
+  height: 38px;
+  width: 130px;
+  overflow: hidden;
+  transition: width 0.5s cubic-bezier(0.32,0.72,0,1),
+              height 0.5s cubic-bezier(0.32,0.72,0,1),
+              border-radius 0.5s cubic-bezier(0.32,0.72,0,1),
+              background 0.3s;
+}
+
+.pill.active {
+  width: 190px;
+  height: 44px;
+  border-radius: 20px;
+}
+
+.pill.confirming {
+  width: 190px;
+  height: 72px;
+  border-radius: 18px;
+  background: #1a1000;
+}
+
+.pill.success {
+  width: 190px;
+  height: 44px;
+  border-radius: 20px;
+}
+
+/* dot */
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #fff;
+  flex-shrink: 0;
+  transition: background 0.3s;
+  position: relative;
+}
+
+.dot.listening::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.3);
+  animation: rp 1.4s ease-out infinite;
+}
+
+@keyframes rp {
+  0% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(2.5); opacity: 0; }
+}
+
+.dot.green { background: #34C759; }
+.dot.orange { background: #FF9500; }
+.dot.red { background: #FF3B30; }
+
+/* text */
+.text { flex: 1; min-width: 0; opacity: 0; transition: opacity 0.2s 0.15s; overflow: hidden; }
+.pill.active .text,
+.pill.confirming .text,
+.pill.success .text { opacity: 1; }
+
+.label {
+  font-size: 12px;
+  font-weight: 400;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.3;
+}
+
+.label.dim { color: rgba(255,255,255,0.4); }
+
+.sublabel {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  color: rgba(255,255,255,0.3);
+  margin-top: 2px;
+}
+
+/* logo when collapsed */
+.logo {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: rgba(255,255,255,0.45);
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+  transition: opacity 0.2s, max-width 0.3s;
+  max-width: 40px;
+  overflow: hidden;
+}
+
+.pill.active .logo,
+.pill.confirming .logo,
+.pill.success .logo { opacity: 0; max-width: 0; }
+
+/* waveform */
+.wave {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+  height: 16px;
+  opacity: 0;
+  transition: opacity 0.2s 0.15s;
+}
+.pill.active .wave { opacity: 1; }
+
+.bar {
+  width: 2px;
+  border-radius: 2px;
+  background: #fff;
+  animation: wv 0.7s ease-in-out infinite;
+}
+.bar:nth-child(1) { height: 3px; animation-delay: 0s; }
+.bar:nth-child(2) { height: 10px; animation-delay: 0.1s; }
+.bar:nth-child(3) { height: 6px; animation-delay: 0.2s; }
+.bar:nth-child(4) { height: 13px; animation-delay: 0.15s; }
+.bar:nth-child(5) { height: 4px; animation-delay: 0.05s; }
+
+@keyframes wv {
+  0%, 100% { transform: scaleY(0.3); opacity: 0.3; }
+  50% { transform: scaleY(1); opacity: 1; }
+}
+
+.pill:not(.active) .bar { animation: none; transform: scaleY(0.3); opacity: 0.15; }
+
+/* confirm buttons */
+.btns {
+  display: none;
+  gap: 6px;
+  margin-top: 8px;
+}
+.pill.confirming .btns { display: flex; }
+
+.cbtn {
+  flex: 1;
+  padding: 5px 8px;
+  border-radius: 10px;
+  border: none;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.cbtn-yes { background: #fff; color: #000; }
+.cbtn-no { background: rgba(255,255,255,0.12); color: #fff; }
+
+/* upgrade */
+.pill.upgrade {
+  width: 190px;
+  height: 64px;
+  border-radius: 18px;
+  background: #1a0800;
+}
+
+.upgrade-btn {
+  margin-top: 8px;
+  width: 100%;
+  padding: 5px;
+  border-radius: 10px;
+  border: none;
+  background: #FF9500;
+  color: #000;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  display: none;
+}
+.pill.upgrade .upgrade-btn { display: block; }
+.pill.upgrade .text { opacity: 1; }
+</style>
+</head>
+<body>
+
+<div class="pill" id="pill" onclick="openDashboard()">
+  <div class="dot" id="dot"></div>
+  <span class="logo">ZERO</span>
+  <div class="text" id="text">
+    <div class="label dim" id="label">Listening...</div>
+    <div class="sublabel" id="sublabel">ready</div>
+    <div class="btns" id="btns">
+      <button class="cbtn cbtn-yes" onclick="confirm_()">Confirm</button>
+      <button class="cbtn cbtn-no" onclick="cancel_()">Cancel</button>
+    </div>
+    <button class="upgrade-btn" onclick="openUpgrade()">Upgrade to Pro →</button>
+  </div>
+  <div class="wave" id="wave">
+    <div class="bar"></div>
+    <div class="bar"></div>
+    <div class="bar"></div>
+    <div class="bar"></div>
+    <div class="bar"></div>
+  </div>
+</div>
+
+<script>
+const API = 'http://localhost:8000';
+const pill = document.getElementById('pill');
+const dot = document.getElementById('dot');
+const label = document.getElementById('label');
+const sublabel = document.getElementById('sublabel');
+let lastSig = '';
+let resetTimer = null;
+
+function openUpgrade() {
+  try { window.__TAURI__.shell.open('https://zerouipro.vercel.app/#pricing'); }
+  catch(e) { window.open('https://zerouipro.vercel.app/#pricing'); }
+}
+
+async function confirm_() {
+  await fetch(`${API}/confirm`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({response:'confirm'}) });
+}
+async function cancel_() {
+  await fetch(`${API}/confirm`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({response:'cancel'}) });
+}
+
+function setState(cls, dotCls, labelText, labelDim, subText) {
+  pill.className = 'pill ' + cls;
+  dot.className = 'dot ' + dotCls;
+  label.textContent = labelText;
+  label.className = 'label' + (labelDim ? ' dim' : '');
+  sublabel.textContent = subText;
+}
+
+async function poll() {
+  try {
+    const data = await (await fetch(`${API}/status`)).json();
+    const { status, transcript, pending } = data;
+    const sig = status + '|' + (transcript||'') + '|' + pending;
+    if (sig === lastSig) { setTimeout(poll, 700); return; }
+    lastSig = sig;
+    clearTimeout(resetTimer);
+
+    if (status === 'blocked') {
+      setState('upgrade', 'orange', 'Free limit reached', false, 'upgrade to keep going');
+    } else if (pending || status === 'awaiting_confirmation') {
+      setState('confirming', 'orange', transcript || 'Awaiting...', false, 'confirm or cancel?');
+    } else if (status === 'listening') {
+      setState('active listening', 'listening', transcript || 'Listening...', false, 'processing...');
+    } else if (status === 'confirmed') {
+      setState('success', 'green', transcript || 'Done', false, 'done ✓');
+      resetTimer = setTimeout(() => setState('', '', 'Listening...', true, 'ready'), 2000);
+    } else if (status === 'no_match') {
+      setState('active', 'red', 'Not understood', false, 'try again');
+      resetTimer = setTimeout(() => setState('', '', 'Listening...', true, 'ready'), 1500);
+    } else {
+      setState('', '', 'Listening...', true, 'ready');
+    }
+  } catch(e) {}
+  setTimeout(poll, 700);
+}
+
+async function openDashboard() {
+  try { await window.__TAURI__.core.invoke('toggle_dashboard'); } catch(e) { console.log(e); }
+}
+document.getElementById('pill').addEventListener('dblclick', async () => {
+  try { await window.__TAURI__.core.invoke('stop_listening'); } catch(e) { console.log(e); }
+});
+try {
+  const { invoke } = window.__TAURI__.core;
+  await invoke('resize_to_hud');
+} catch(e) {}
+poll();
+</script>
+</body>
+</html>

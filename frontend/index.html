@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>ZeroUI</title>
+<title>ClickFree AI</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -205,7 +205,7 @@ body {
 
 <div class="pill" id="pill" onclick="openDashboard()">
   <div class="dot" id="dot"></div>
-  <span class="logo">ZERO</span>
+  <span class="logo">CF</span>
   <div class="text" id="text">
     <div class="label dim" id="label">Listening...</div>
     <div class="sublabel" id="sublabel">ready</div>
@@ -234,8 +234,8 @@ let lastSig = '';
 let resetTimer = null;
 
 function openUpgrade() {
-  try { window.__TAURI__.shell.open('https://zerouipro.vercel.app/#pricing'); }
-  catch(e) { window.open('https://zerouipro.vercel.app/#pricing'); }
+  try { window.__TAURI__.shell.open('https://clickfreeai.vercel.app/#pricing'); }
+  catch(e) { window.open('https://clickfreeai.vercel.app/#pricing'); }
 }
 
 async function confirm_() {

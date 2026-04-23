@@ -53,7 +53,7 @@ def start_api():
     uvicorn.run(app, host="127.0.0.1", port=8000, log_level="warning")
 
 if __name__ == "__main__":
-    print("ZeroUI Pro v0.1 starting...")
+    print("ClickFree AI v0.1 starting...")
 
     if WAKE_MODE:
         wake_thread = threading.Thread(target=start_wake, daemon=True)

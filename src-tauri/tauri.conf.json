@@ -1,7 +1,7 @@
 {
-  "productName": "ZeroUI Pro",
+  "productName": "ClickFree AI",
   "version": "0.1.0",
-  "identifier": "com.zerouipro.app",
+  "identifier": "com.clickfreeai.desktop",
   "build": {
     "frontendDist": "../frontend"
   },
@@ -10,7 +10,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "ZeroUI Pro",
+        "title": "ClickFree AI",
         "url": "dashboard.html",
         "width": 780,
         "height": 560,
@@ -38,6 +38,10 @@
       "icons/128x128@2x.png",
       "icons/icon.icns",
       "icons/icon.ico"
-    ]
+    ],
+    "macOS": {
+      "signingIdentity": "Developer ID Application: vivan Gupta (8D5BGTQ7K2)",
+      "hardenedRuntime": true
+    }
   }
 }

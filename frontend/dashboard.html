@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>ZeroUI Pro</title>
+<title>ClickFree AI</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 * { margin:0; padding:0; box-sizing:border-box; }
@@ -79,7 +79,7 @@ body { font-family:'DM Sans',sans-serif; background:#ffffff; color:#0a0a0a; heig
 <body>
 
 <div class="sidebar">
-  <div class="logo">ZERO<span>UI</span></div>
+  <div class="logo">CF<span>UI</span></div>
   <div class="nav">
     <button class="nav-item active" onclick="showPage('overview',this)">Overview</button>
     <button class="nav-item" onclick="showPage('commands',this)">Commands</button>
@@ -150,7 +150,7 @@ body { font-family:'DM Sans',sans-serif; background:#ffffff; color:#0a0a0a; heig
 
   <div class="page" id="page-commands">
     <div class="page-title">Command history</div>
-    <div class="page-sub">Everything you have said to ZeroUI</div>
+    <div class="page-sub">Everything you have said to ClickFree AI</div>
     <div id="cmd-list"><div style="font-size:13px;color:#aaa;text-align:center;padding:32px 0;">No commands yet</div></div>
   </div>
 
@@ -199,14 +199,14 @@ body { font-family:'DM Sans',sans-serif; background:#ffffff; color:#0a0a0a; heig
 
   <div class="page" id="page-settings">
     <div class="page-title">Settings</div>
-    <div class="page-sub">Customize ZeroUI Pro</div>
+    <div class="page-sub">Customize ClickFree AI</div>
     <div class="card">
       <div class="setting-row">
         <div><div class="setting-label">Always on top</div><div class="setting-sub">Keep dashboard above all windows</div></div>
         <button class="mini-toggle on" onclick="this.classList.toggle('on')"><div class="mini-knob"></div></button>
       </div>
       <div class="setting-row">
-        <div><div class="setting-label">Start on login</div><div class="setting-sub">Launch ZeroUI when Mac starts</div></div>
+        <div><div class="setting-label">Start on login</div><div class="setting-sub">Launch ClickFree AI when Mac starts</div></div>
         <button class="mini-toggle" onclick="this.classList.toggle('on')"><div class="mini-knob"></div></button>
       </div>
       <div class="setting-row">
@@ -233,7 +233,7 @@ body { font-family:'DM Sans',sans-serif; background:#ffffff; color:#0a0a0a; heig
         <div>
           <div style="font-size:13px;font-weight:500;color:#0a0a0a;margin-bottom:5px;">Upgrade to unlock everything</div>
           <div style="font-size:12px;color:#aaa;line-height:1.6;">Unlimited commands, all macros, custom aliases, priority support.</div>
-          <a href="https://zerouipro.vercel.app/#pricing" target="_blank" style="display:inline-block;margin-top:10px;background:#0a0a0a;color:#fff;padding:7px 14px;border-radius:7px;font-size:12px;font-weight:500;text-decoration:none;">Upgrade to Pro →</a>
+          <a href="https://clickfreeai.vercel.app/#pricing" target="_blank" style="display:inline-block;margin-top:10px;background:#0a0a0a;color:#fff;padding:7px 14px;border-radius:7px;font-size:12px;font-weight:500;text-decoration:none;">Upgrade to Pro →</a>
         </div>
       </div>
     </div>
@@ -241,7 +241,7 @@ body { font-family:'DM Sans',sans-serif; background:#ffffff; color:#0a0a0a; heig
       <div style="font-size:13px;font-weight:500;color:#0a0a0a;">Enter license key</div>
       <div style="font-size:11px;color:#aaa;margin-top:3px;">Received via email after purchase</div>
       <div class="license-input">
-        <input type="text" id="license-key" placeholder="ZEROUIPRO-XXXX-XXXX-XXXX">
+        <input type="text" id="license-key" placeholder="CLICKFREEPRO-XXXX-XXXX-XXXX">
         <button class="activate-btn" onclick="activateLicense()">Activate</button>
       </div>
       <div class="license-msg" id="license-msg"></div>
@@ -254,7 +254,7 @@ body { font-family:'DM Sans',sans-serif; background:#ffffff; color:#0a0a0a; heig
 const API = 'http://localhost:8000';
 
 function openUpgrade() {
-  window.open('https://zerouipro.vercel.app/#pricing', '_blank');
+  window.open('https://clickfreeai.vercel.app/#pricing', '_blank');
 }
 let isListening = false;
 
@@ -270,7 +270,7 @@ async function toggleListener() {
   isListening = !isListening;
   toggle.classList.toggle('on', isListening);
   document.getElementById('listen-label').textContent = isListening ? 'Voice listener is on' : 'Voice listener is off';
-  document.getElementById('listen-sub').textContent = isListening ? 'Say "Hey Zero" then your command' : 'Toggle to start listening';
+  document.getElementById('listen-sub').textContent = isListening ? 'Say a command or "fix this", "what is this", "summarize this"' : 'Toggle to start listening';
   document.getElementById('status-dot').className = 'dot-ind' + (isListening ? ' on' : '');
   document.getElementById('status-text').textContent = isListening ? 'Listener is on' : 'Listener is off';
   document.getElementById('m-status').textContent = isListening ? 'On' : 'Off';

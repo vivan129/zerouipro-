@@ -122,17 +122,9 @@ def get_history():
     except:
         return {"history": []}
 
-@app.post("/start")
-def start_engine():
-    _state["last_status"] = "idle"
-    _state["listening_enabled"] = True
-    return {"ok": True}
 
-@app.post("/stop")
-def stop_engine():
-    _state["last_status"] = "stopped"
-    _state["listening_enabled"] = False
-    return {"ok": True}
+
+
 
 @app.post("/wake")
 def wake_detected():
@@ -149,10 +141,8 @@ def start_engine_final():
     _state["last_status"] = "idle"
     _state["listening_enabled"] = True
     _state["hud_visible"] = True
-    try:
-        import engine.stt as stt
-        stt.set_enabled(True)
-    except: pass
+    from engine.stt import set_enabled
+    set_enabled(True)
     return {"ok": True}
 
 @app.post("/stop")
@@ -160,8 +150,6 @@ def stop_engine_final():
     _state["last_status"] = "stopped"
     _state["listening_enabled"] = False
     _state["hud_visible"] = False
-    try:
-        import engine.stt as stt
-        stt.set_enabled(False)
-    except: pass
+    from engine.stt import set_enabled
+    set_enabled(False)
     return {"ok": True}

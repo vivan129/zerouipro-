@@ -10,7 +10,7 @@ root.attributes("-topmost", True)
 root.configure(bg="black")
 root.geometry("180x38+24+24")
 
-label = tk.Label(root, text="ZERO — Listening", fg="white", bg="black", font=("Helvetica", 12), padx=12)
+label = tk.Label(root, text="CF — Listening", fg="white", bg="black", font=("Helvetica", 12), padx=12)
 label.pack(expand=True, fill="both")
 
 dx, dy = 0, 0

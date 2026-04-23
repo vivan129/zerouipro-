@@ -49,7 +49,7 @@ if __name__ == "__main__":
    ███╔╝  ██╔══╝  ██╔══██╗██║   ██║██║   ██║██║
   ███████╗███████╗██║  ██║╚██████╔╝╚██████╔╝██║
   ╚══════╝╚══════╝╚═╝  ╚═╝ ╚═════╝  ╚═════╝ ╚═╝
-  ZeroUI Pro — Voice Engine v0.1
+  ClickFree AI — Voice Engine v0.1
     """)
 
     # Start STT in background thread

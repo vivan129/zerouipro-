@@ -4,7 +4,7 @@ import os
 import datetime
 import secrets
 
-KEYS_FILE = os.path.expanduser("~/.zerouipro/keys.json")
+KEYS_FILE = os.path.expanduser("~/.clickfreeai/keys.json")
 
 PLAN_DURATIONS = {
     "pro_monthly": 31,
@@ -29,7 +29,7 @@ def generate_key(plan="pro_monthly", count=1):
     new_keys = []
     for _ in range(count):
         raw = secrets.token_hex(8).upper()
-        key = f"ZERO-{raw[:4]}-{raw[4:8]}-{raw[8:12]}-{raw[12:16]}"
+        key = f"CF-{raw[:4]}-{raw[4:8]}-{raw[8:12]}-{raw[12:16]}"
         days = PLAN_DURATIONS.get(plan)
         expires_at = None
         if days:
@@ -58,7 +58,7 @@ def validate_key(key: str, machine_id: str = "") -> dict:
     if entry.get("expires_at"):
         expiry = datetime.datetime.fromisoformat(entry["expires_at"])
         if datetime.datetime.now() > expiry:
-            return {"valid": False, "plan": "free", "message": "License expired. Please renew at zerouipro.vercel.app"}
+            return {"valid": False, "plan": "free", "message": "License expired. Please renew at clickfreeai.vercel.app"}
 
     # Check machine lock
     if entry["activated"] and entry["activated_by"] and entry["activated_by"] != machine_id:

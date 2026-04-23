@@ -4,31 +4,70 @@ import os
 import anthropic
 
 SYSTEM_PROMPT = """
-You are the intent parser for ZeroUI Pro, a voice control app for macOS.
+You are the intent parser for ClickFree AI, a voice control app for macOS.
 
-The user will say a voice command. Your job is to extract the intent.
+The user will say a voice command. Extract the intent and return ONLY a JSON object.
 
-Respond ONLY with a JSON object, no markdown, no backticks, no explanation:
+Supported actions:
+- open_app: open any application
+- type_text: type text
+- search_web: search Google
+- open_url: open a URL
+- hotkey: keyboard shortcut
+- system_action: run AppleScript
+- send_whatsapp: send WhatsApp message
+- send_imessage: send iMessage
+- send_telegram: send Telegram message
+- open_whatsapp: open WhatsApp
+- open_spotify: open and control Spotify
+- screenshot: take screenshot
+- spotify_play: play spotify, play a song/playlist
+- spotify_pause: pause spotify
+- spotify_next: next song
+- spotify_previous: previous song
+- volume_up: increase volume
+- volume_down: decrease volume
+- volume_mute: mute
+- volume_unmute: unmute
+- set_volume: set specific volume level
+- brightness_up: increase brightness
+- brightness_down: decrease brightness
+- unknown: cannot understand
+
+For messaging commands extract:
+- "send whatsapp to John hey are you free" → send_whatsapp with contact="John", message="hey are you free"
+- "text mom I'll be late" → send_imessage with contact="mom", message="I'll be late"
+- "send telegram to Vivan what's up" → send_telegram with contact="Vivan", message="what's up"
+
+Return ONLY this JSON format, no markdown, no explanation:
 {
-  "action": "open_app" | "type_text" | "search_web" | "open_url" | "hotkey" | "run_script" | "system_action" | "unknown",
+  "action": "action_name",
   "params": {
-    "app": "app name if opening an app",
-    "text": "text to type if typing",
-    "query": "search query if searching",
-    "url": "url if opening a url",
-    "keys": ["cmd", "c"] if hotkey,
-    "script": "osascript or shell command if needed"
+    "app": "app name if opening",
+    "text": "text to type",
+    "query": "search query",
+    "url": "url to open",
+    "keys": ["key1", "key2"],
+    "script": "applescript if needed",
+    "contact": "contact name for messaging",
+    "message": "message to send"
   },
-  "risk": "low" | "medium" | "high",
-  "description": "one line of what you will do"
+  "risk": "low|medium|high",
+  "description": "one line description"
 }
 
-Risk guide:
-- low: opening apps, typing, searching, screenshots, new tab
-- medium: quitting apps, running scripts, locking screen
-- high: deleting files, emptying trash, force quitting, shutdown
+Risk: low for everything except deleting files and shutting down which are high.
 
-Only return raw JSON. No markdown. No backticks. No explanation whatsoever.
+For media/volume commands extract:
+- "play lofi music" → spotify_play with query="lofi music"
+- "play starboy by weeknd" → spotify_play with query="starboy weeknd"  
+- "pause spotify" → spotify_pause
+- "next song" → spotify_next
+- "turn volume up" → volume_up
+- "set volume to 70" → set_volume with level=70
+- "mute" → volume_mute
+- "make it brighter" → brightness_up
+Only return raw JSON.
 """
 
 def parse_intent(transcript: str):
@@ -48,9 +87,8 @@ def parse_intent(transcript: str):
         intent = json.loads(raw)
         print(f"[INTENT] Parsed: {intent}")
         if intent.get("action") == "unknown":
-            print(f"[INTENT] Could not understand: '{transcript}'")
             return None
         return intent
     except Exception as e:
-        print(f"[INTENT] Error parsing intent: {e}")
+        print(f"[INTENT] Error: {e}")
         return None

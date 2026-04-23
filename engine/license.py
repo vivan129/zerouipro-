@@ -3,7 +3,7 @@ import json
 import hashlib
 import subprocess
 
-LICENSE_FILE = os.path.expanduser("~/.zerouipro/license.json")
+LICENSE_FILE = os.path.expanduser("~/.clickfreeai/license.json")
 FREE_COMMAND_LIMIT = 5
 
 def get_machine_id() -> str:
@@ -55,7 +55,7 @@ def can_run_command():
         return True, None
     used = get_commands_used()
     if used >= FREE_COMMAND_LIMIT:
-        return False, "Free limit reached. Upgrade at zerouipro.vercel.app"
+        return False, "Free limit reached. Upgrade at clickfreeai.vercel.app"
     return True, None
 
 def activate_license(key: str) -> dict:
